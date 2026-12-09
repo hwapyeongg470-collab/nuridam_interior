@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400">
+<rect width="1200" height="400" fill="#F5F2EC"/>
+<g transform="translate(86,0)">
+<g transform="translate(250,135)">
+  <path d="M0 120 V50 A40 40 0 0 1 80 50 V120" fill="none" stroke="#4A5240" stroke-width="7" stroke-linecap="square"/>
+  <path d="M16 92 H64 A24 24 0 0 1 16 92 Z" fill="#8C857B"/>
+  <line x1="-10" y1="120" x2="90" y2="120" stroke="#4A5240" stroke-width="7"/>
+</g>
+<text x="400" y="232" font-family="Noto Sans CJK KR" font-weight="700" font-size="96" fill="#4A5240" letter-spacing="6">누리담</text>
+<text x="404" y="282" font-family="Noto Sans CJK KR" font-weight="500" font-size="26" fill="#8C857B" letter-spacing="9">NURIDAM INTERIOR</text>
+</g></svg>

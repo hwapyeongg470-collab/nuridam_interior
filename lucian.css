@@ -1,0 +1,187 @@
+/* Lucian UX/UI Prompt elements on this page · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/
+   #426 Stats (odometer digits) · #424 FAQ accordion · #438 Loading to done button · #450 Back to top
+   Each element keeps its structure and its motion timings (durations, delays). What changed for this page:
+   the --ux-* tokens point at the page tokens (walnut, linen, ink), sizes follow the page's type scale instead of the
+   gallery's 340x300 card, #438 morphs with clip-path instead of width (the page never animates width), and the
+   elements' overshoot springs and hover zoom run on the page's one ease-out curve instead (no bounce anywhere). */
+
+/* tokens: the names the elements read, mapped onto tokens.css (this page is light only) */
+:root {
+  --ux-surface: var(--color-surface);
+  --ux-surface-2: var(--color-paper-2);
+  --ux-ink: var(--color-ink);
+  --ux-ink-2: var(--color-ink-2);
+  --ux-ink-3: var(--color-muted);
+  --ux-line: var(--color-rule);
+  --ux-line-2: var(--color-field-edge);
+  --ux-accent: var(--color-accent);
+  --ux-accent-ink: var(--color-accent-ink);
+  --ux-mint: var(--color-success);
+  --ux-shadow: color-mix(in oklab, var(--color-ink) 14%, transparent);
+  --ux-shadow-strong: color-mix(in oklab, var(--color-ink) 30%, transparent);
+  --ux-ease: var(--ease-out);
+  --ux-spring: var(--ease-out);   /* the page has one curve; the elements' overshoot springs were taken out */
+}
+
+/* the .ux base, with the page's own font */
+.ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
+.ux { font-family: inherit; color: var(--ux-ink); word-break: keep-all; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+:where(.ux) :is(button, input, textarea, select) { font: inherit; color: inherit; }
+:where(.ux) button { cursor: pointer; }
+.ux :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.ux [hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ux, .ux *, .ux *::before, .ux *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+/* #426 Stats: each digit is a strip of 0-9 twice over, rolled to its number when the band comes into view.
+   The strip is one line of the figure's own type tall (1.1em), so it rolls at any size. */
+.u426 .u426-n { display: inline-flex; align-items: flex-start; height: 1.1em; overflow: hidden; }
+.u426 .u426-n i { font-style: normal; }
+.u426-col { display: block; height: 1.1em; overflow: hidden; }
+.u426-col span { display: flex; flex-direction: column; transform: translateY(calc(var(--d, 0) * -1.1em)); transition: transform 1.3s var(--ease-out); transition-delay: calc(var(--k, 0) * 70ms); }
+.u426-col span b { display: block; height: 1.1em; font-weight: inherit; text-align: center; }
+.u426-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .u426-col span { transition: none !important; } }
+
+/* #424 FAQ accordion */
+.u424 { position: relative; }
+.u424-ls { margin: 0; padding: var(--space-xs); border-radius: calc(4px + var(--space-xs)); background: var(--ux-surface); border: var(--rule-hair) solid var(--ux-line); list-style: none; }   /* flat like the page's other cards (estimate sheet, form): a hairline, no shadow */
+.u424-it + .u424-it { box-shadow: 0 -1px 0 var(--ux-line); }
+.u424-q { display: flex; align-items: center; gap: var(--space-sm); width: 100%; min-height: 52px; padding: var(--space-xs) var(--space-sm) var(--space-xs) var(--space-md); line-height: 1.4; border: 0; border-radius: 4px; background: none; font-size: var(--text-lg); font-weight: 500; letter-spacing: 0; color: var(--ux-ink); text-align: left; transition: background-color .2s; }
+@media (hover: hover) { .u424-q:hover { background: var(--ux-surface-2); } }
+.u424-q span { flex: 1; }
+.u424-q:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+/* plus to minus: the vertical stroke turns and lies down on the horizontal one */
+.u424-pm { position: relative; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--ux-surface-2); transition: background-color .3s, transform .5s var(--ux-spring); }
+
+.u424-pm::before, .u424-pm::after { content: ""; position: absolute; inset: 0; margin: auto; width: 12px; height: 2px; border-radius: 2px; background: var(--ux-ink); transition: transform .55s var(--ease-out), background-color .3s; }
+.u424-pm::after { transform: rotate(90deg); }
+.u424-it.open .u424-pm { background: var(--ux-ink); }
+.u424-it.open .u424-pm::before, .u424-it.open .u424-pm::after { background: var(--ux-surface); }
+.u424-it.open .u424-pm::after { transform: rotate(180deg); }
+.u424-a { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 300ms var(--ease-out); }
+.js .u424-it.open .u424-a { grid-template-rows: 1fr; }
+.js .u424-it:not(.open) .u424-a { transition-duration: 200ms; }
+.u424-a > div { min-height: 0; overflow: hidden; }
+.u424-a p { margin: 0; padding: 0 var(--space-2xl) var(--space-lg) var(--space-md); font-size: var(--text-md); line-height: 1.65; color: var(--ux-ink-2); transition: opacity 150ms var(--ease-out), transform 150ms var(--ease-out); }
+.js .u424-a { grid-template-rows: 0fr; }
+.js .u424-a p { opacity: 0; transform: translateY(-4px); }
+.js .u424-it.open .u424-a p { opacity: 1; transform: none; transition: opacity 250ms var(--ease-out) 50ms, transform 250ms var(--ease-out) 50ms; }
+/* no script: every answer stays open and readable, and the plus has nothing to say */
+html:not(.js) .u424-pm { display: none; }
+@media (prefers-reduced-motion: reduce) { .u424-a, .u424-a p, .u424-pm::before, .u424-pm::after { transition: none !important; } }
+
+/* #438 Loading to done, on the consult form's submit button. The page's .btn keeps its look at rest;
+   while sending, clip-path pulls it into a circle that spins, and a real reply turns it into a check. */
+.u438-b { position: relative; padding: 0; clip-path: inset(0 0 round var(--radius-input)); transform: scale(var(--k, 1)); transition: clip-path .46s cubic-bezier(.65,0,.35,1), background-color .35s var(--ux-ease), border-color .35s var(--ux-ease), transform .5s var(--ease-out); }
+
+.u438-b.is-down { --k: .97; transition: clip-path .46s cubic-bezier(.65,0,.35,1), background-color .35s var(--ux-ease), transform .12s var(--ux-ease); }
+.u438-b.is-grow { transition: clip-path .62s var(--ease-out), background-color .35s var(--ux-ease), transform .5s var(--ease-out); }
+.u438-b:is([data-s="busy"], [data-s="ok"]) { clip-path: inset(0 calc(50% - 26px) round 26px); }
+.u438-l { display: block; padding: 0 var(--space-lg); white-space: nowrap; transition: opacity .22s var(--ux-ease), filter .22s var(--ux-ease), transform .3s var(--ux-ease); }
+.js .u438-b:is([data-s="busy"], [data-s="ok"]) .u438-l { opacity: 0; filter: blur(4px); transform: scale(.9); }
+.u438-b[data-s="idle"].is-grow .u438-l { transition-delay: .16s; }
+html:not(.js) :is(.u438-sp, .u438-ck) { display: none; }
+.u438-sp, .u438-ck { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; transform: scale(.4); transition: opacity .2s var(--ux-ease), transform .4s var(--ease-out); pointer-events: none; }
+.u438-sp { border-radius: 50%; border: 2.5px solid color-mix(in srgb, currentColor 28%, transparent); border-top-color: currentColor; animation: u438-spin .75s linear infinite; }
+@keyframes u438-spin { to { rotate: 360deg; } }
+.u438-b[data-s="busy"] .u438-sp { opacity: 1; transform: none; transition-delay: .22s; }
+/* the spinner turns only while the button is busy; at rest it is hidden and would otherwise repaint every frame */
+.u438-sp { animation-play-state: paused; }
+.u438-b[data-s="busy"] .u438-sp { animation-play-state: running; }
+.js :is(.u438-sp, .u438-ck) { opacity: 0; }
+.u438-ck { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.u438-ck path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset .38s var(--ux-ease) .12s; }
+.u438-b[data-s="ok"] { background: var(--ux-mint); border-color: var(--ux-mint); }
+
+.u438-b[data-s="ok"] .u438-ck { opacity: 1; transform: none; }
+.u438-b[data-s="ok"] .u438-ck path { stroke-dashoffset: 0; }
+
+/* #450 Back to top: floats in the bottom right once the first screen is behind; its ring is how far down the page
+   you are. Press it and the arrow flies up while the ring unwinds. (The element's chat bubble is left out: this
+   page has no live chat behind it.) */
+.u450-top { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: var(--z-raised); width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 50%; background: var(--ux-surface); color: var(--ux-ink); box-shadow: 0 0 0 1px var(--ux-line), 0 10px 22px -12px var(--ux-shadow-strong); overflow: hidden; transition: transform .5s var(--ux-spring), opacity .25s, visibility 0s; }
+@media (hover: hover) { .u450-top:hover { transform: translateY(-2px); } }
+.u450-top:active { transform: scale(.96); }
+.u450-top > * { grid-area: 1 / 1; }
+.u450-top svg.rg { position: absolute; inset: 0; width: 48px; height: 48px; transform: rotate(-90deg); }
+.u450-top .rg circle { fill: none; stroke-width: 2.5; }
+.u450-top .rg .tr { stroke: var(--ux-line); }
+.u450-top .rg .pr { stroke: var(--ux-accent); stroke-linecap: round; stroke-dasharray: 135.1; stroke-dashoffset: calc(135.1 * (1 - var(--p, 0))); transition: stroke-dashoffset var(--pd, .8s) cubic-bezier(.4,0,.2,1); }
+.u450-top svg.ar { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.u450-top.is-fly svg.ar { animation: u450-fly .7s cubic-bezier(.5,0,.3,1); }
+@keyframes u450-fly { 45% { transform: translateY(-30px); opacity: 0; } 46% { transform: translateY(26px); opacity: 0; } }
+.u450-top.is-hide { transform: translateY(8px) scale(.96); opacity: 0; visibility: hidden; transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out), visibility 0s 150ms; }
+@media print { .u450-top { display: none; } }
+
+/* ---- v2: the elements below were added for the case-led page ---- */
+
+/* Lucian UX/UI Prompt #073 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#073
+   Rolling announcement banner, as the portfolio notice above the nav. Kept: the roll (.55s), the segment timers,
+   pause on hover and focus, the fold on close and the bell that brings it back. Changed for the page: the band is
+   the page's ink instead of a violet gradient, the looping shine sweep is left out, the buttons are 40px, and the
+   bell lives in the nav. */
+:root { --notice-h: 56px; }
+html.u073-closed { --notice-h: 0px; }
+.u073 { background: var(--color-band); color: var(--color-band-ink); }
+.u073-ban { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s var(--ux-ease); }
+.u073.is-closed .u073-ban { grid-template-rows: 0fr; }
+.u073-ban > div { min-height: 0; overflow: hidden; }
+.u073-bar { position: relative; display: flex; align-items: center; gap: var(--space-xs); height: 56px; overflow: hidden; }
+.u073-tag { height: 22px; padding: 0 var(--space-xs); border-radius: 7px; flex: none; display: inline-flex; align-items: center; margin-right: var(--space-xs); background: color-mix(in oklab, var(--color-band-ink) 16%, transparent); font-size: var(--text-xs); font-weight: 700; }
+.u073-msgs { position: relative; flex: 1; height: 100%; overflow: hidden; }
+.u073-m { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; transition: transform .55s var(--ux-ease), opacity .4s; }
+.js .u073-m:not(.on) { transform: translateY(100%); opacity: 0; }
+.js .u073-m.up { transform: translateY(-100%); opacity: 0; }
+html:not(.js) .u073-m:not(.on) { display: none; }
+.u073-m b { font-size: var(--text-sm); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u073-m span { font-size: var(--text-xs); color: var(--color-band-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u073-segs { display: flex; gap: var(--space-2xs); flex: none; }
+.u073-segs i { width: 12px; height: 3px; border-radius: 2px; background: color-mix(in oklab, var(--color-band-ink) 30%, transparent); overflow: hidden; }
+.u073-segs i::after { content: ""; display: block; height: 100%; background: var(--color-band-ink); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+.u073-b { width: 44px; height: 44px; flex: none; border: 0; padding: 0; border-radius: 9px; display: grid; place-items: center; background: none; color: var(--color-band-ink); transition: background-color .2s, transform .3s var(--ux-spring); }
+@media (hover: hover) { .u073-b:hover { background: color-mix(in oklab, var(--color-band-ink) 18%, transparent); } }
+.u073-b:active { transform: scale(.96); }
+.u073-b:focus-visible { outline: 2px solid var(--color-band-ink); outline-offset: -2px; }
+.u073-b svg, .u073-bell svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+html:not(.js) :is(.u073-segs, .u073-b) { display: none; }
+.u073-bell { display: none; width: 44px; height: 44px; border: 1px solid var(--color-field-edge); padding: 0; border-radius: 50%; place-items: center; background: var(--color-surface); color: var(--color-ink); cursor: pointer; }
+.u073-bell svg { width: 17px; height: 17px; stroke-width: 2; }
+html.u073-closed .u073-bell { display: grid; animation: u073-bell .45s var(--ux-ease) .25s both; }
+@keyframes u073-bell { from { opacity: 0; transform: scale(.96); } }
+@media (hover: hover) { .u073-bell:hover { background: var(--color-paper-2); } }
+.u073-bell:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 40rem) { .u073-m span { display: none; } .u073-segs { display: none; } }
+
+/* Lucian UX/UI Prompt #061 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#061
+   Thumbnail-to-lightbox zoom, as the case photo viewer over the whole page. Kept: the 520ms grow from the photo's own
+   place on cubic-bezier(.2,.8,.2,1) and back, double-click or wheel zoom to 2x and 3x, drag to pan, drag sideways
+   to the next photo, drag down to close, Esc and the arrow keys. Changed: it opens over the window instead of a card,
+   the grow is a clip-path and a uniform scale rather than animated width and height, and the photographs are the
+   case's own. */
+.u061 { position: fixed; inset: 0; z-index: var(--z-modal); pointer-events: none; }
+.u061-scrim { position: absolute; inset: 0; background: color-mix(in oklab, var(--color-band) 96%, transparent); opacity: 0; pointer-events: none; transition: opacity .45s; }
+.u061.is-open .u061-scrim { opacity: var(--so, 1); pointer-events: auto; }
+.u061-view { position: absolute; inset: 0; overflow: hidden; visibility: hidden; touch-action: none; }
+.u061.is-open .u061-view { visibility: visible; pointer-events: auto; }
+.u061-stage { position: absolute; inset: 0; }
+.u061-img { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .45s var(--ux-ease); }
+.u061-img.now { transition: none; }
+.u061-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.u061-ui { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.u061.is-open.is-ready .u061-ui { opacity: 1; }
+.u061-x { position: absolute; right: 16px; top: 16px; width: 48px; height: 48px; border: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--color-band) 60%, transparent); color: var(--color-band-ink); pointer-events: auto; cursor: pointer; transition: transform .3s var(--ux-spring); }
+.u061-x:active { transform: scale(.96); }
+.u061-x:focus-visible { outline: 2px solid var(--color-band-ink); outline-offset: 2px; }
+.u061-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.u061-cap { position: absolute; left: 24px; right: 24px; bottom: 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-md); color: var(--color-band-ink); }
+.u061-cap small { font-size: var(--text-sm); color: var(--color-band-muted); }
+.u061-cap b { display: block; font: 600 var(--text-lg)/1.3 var(--font-display); }
+.u061-cap em { font-style: normal; font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums; padding: var(--space-2xs) var(--space-sm); border-radius: 999px; background: color-mix(in oklab, var(--color-band-ink) 14%, transparent); }
+.u061-zoom { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); height: 28px; padding: 0 var(--space-sm); border-radius: 999px; display: inline-flex; align-items: center; background: color-mix(in oklab, var(--color-band) 60%, transparent); color: var(--color-band-ink); font-size: var(--text-xs); font-weight: 700; transition: opacity .3s; }
+.js .u061:not(.is-zoom) .u061-zoom { opacity: 0; }
+html.u061-lock { overflow: hidden; }
+
+/* Buttons hold the #438 submit states inside their own box */
+.btn { position: relative; overflow: hidden; isolation: isolate; }

@@ -1,0 +1,13 @@
+{
+  "name": "누리담 인테리어",
+  "short_name": "누리담",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#f4f0ea",
+  "theme_color": "#2b2926",
+  "icons": [
+    { "src": "assets/logo/nuridam_symbol.png", "sizes": "1024x1024", "type": "image/png" },
+    { "src": "assets/logo/nuridam_symbol.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

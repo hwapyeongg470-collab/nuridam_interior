@@ -1,0 +1,29 @@
+/* Text effects (three kept: memo rows, marker, underline draw), one place each (textfx.js). Every one rests visible without script and under reduced motion:
+   the hidden starting states live only under html.js, and the reduced-motion block at the end undoes them all. */
+
+/* 1 Memo rows: each line of the 정산 메모 enters once, 100ms after the one above (opacity, 4px blur, 12px rise, 300ms).
+   Under reduced motion only the opacity fade runs. */
+.js .tx-rows > div { opacity: 0; transition: opacity 300ms var(--ease-out); transition-delay: calc(var(--n, 0) * 100ms); }
+.js .tx-rows.is-in > div { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .tx-rows > div { filter: blur(4px); transform: translateY(12px); transition-property: opacity, filter, transform; }
+  .js .tx-rows.is-in > div { filter: none; transform: none; }
+}
+
+/* 8 Marker: each value's one line is underlaid with a brass marker stroke, left to right */
+.tx-mark { color: inherit; background: linear-gradient(transparent 52%, color-mix(in oklab, var(--color-brass) 55%, transparent) 52% 92%, transparent 92%) 0 0 / 100% 100% no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.js .tx-mark { background-size: 0% 100%; transition: background-size 0.9s var(--ease-out) 0.25s; }
+.js .tx-mark.is-in { background-size: 100% 100%; }
+
+/* 9 Underline draw: a hand-drawn stroke runs under the 0원 total and the inspection sheet's title */
+.tx-ul { position: relative; display: inline-block; }
+.tx-ul__s { position: absolute; left: -0.05em; right: -0.05em; bottom: -0.32em; width: calc(100% + 0.1em); height: 0.4em; overflow: visible; fill: none; stroke: var(--color-brass); stroke-width: 3; stroke-linecap: round; pointer-events: none; }
+.tx-ul__s path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.js .tx-ul:not(.is-in) .tx-ul__s path { stroke-dashoffset: 1; }
+.tx-ul.is-in .tx-ul__s path { transition: stroke-dashoffset 0.8s cubic-bezier(.6,0,.2,1) 0.3s; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-mark { background-size: 100% 100% !important; transition: none !important; }
+  .tx-ul__s path { stroke-dashoffset: 0 !important; transition: none !important; }
+}
