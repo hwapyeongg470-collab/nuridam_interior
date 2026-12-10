@@ -134,7 +134,7 @@
       <p class="intro__hint" id="intro-hint" aria-hidden="true"><i></i>스크롤해서 들어가 보세요</p>
       <div class="intro__story" id="intro-story">
         <div>
-          <h2><span><b>6주 뒤,</b></span><span><b>약속한 날 입주했습니다</b></span></h2>
+          <h2><span><b>6주 뒤,</b></span> <span><b>약속한 날 입주했습니다</b></span></h2>
           <p class="intro__meta" id="intro-meta">성수동 34평 아파트 · 전체 리모델링 · 30대 부부</p>
         </div>
         <div class="intro__bill" id="intro-bill" role="group" aria-label="정산 메모">
@@ -511,7 +511,7 @@ document.querySelectorAll('form[data-endpoint]').forEach((form) => {
     agree: () => agree.checked ? '' : '상담 연락을 위해 개인정보 수집·이용에 동의해 주세요.',
   };
   const show = (el, msg) => {
-    el.toggleAttribute('aria-invalid', !!msg);
+    if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');   // an empty aria-invalid reads as "false"
     form.querySelector('#' + el.id + '-err').textContent = msg;
   };
   tel.addEventListener('input', () => {
