@@ -53,19 +53,25 @@
   gsap.set('#intro-story h2 b', { y: 0, yPercent: 110, autoAlpha: 0 });   // y: 0 drops the CSS hold so the offset is not counted twice
   gsap.set('#intro-bill', { yPercent: 40, autoAlpha: 0 });
   gsap.set('#intro-meta', { autoAlpha: 0 });
+  gsap.set('#intro-cta', { y: 12, opacity: 0, pointerEvents: 'none' });
 
   /* entrance */
   gsap.from('#intro-num', { yPercent: 18, autoAlpha: 0, duration: 1.4, ease: 'expo.out', delay: .15 });
-  gsap.from(text, { y: 20, autoAlpha: 0, duration: 1, stagger: .1, ease: 'expo.out', delay: .5 });
+  var enter = gsap.from(text, { y: 20, autoAlpha: 0, duration: 1, stagger: .1, ease: 'expo.out', delay: .5 });
+  // the scroll fade of the same text; scrolling during the entrance hands the text over to it (see onUpdate)
+  var fadeOut = gsap.fromTo(text, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -20, duration: .12, ease: 'none', immediateRender: false, paused: true });
 
   var tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: stage, start: 'top top', end: '+=320%', pin: true, scrub: 0.8, invalidateOnRefresh: true,
-      onUpdate: function (self) { var on = self.progress > 0.42; if (on !== photoOn) { photoOn = on; paintNav(); } }
+      onUpdate: function (self) {
+        if (enter && self.progress > 0) { enter.progress(1).kill(); enter = null; fadeOut.render(fadeOut.totalTime(), true, true); }
+        var on = self.progress > 0.42; if (on !== photoOn) { photoOn = on; paintNav(); }
+      }
     }
   });
-  tl.to(text, { autoAlpha: 0, y: -20, duration: .12 }, 0)
+  tl.add(fadeOut.paused(false), 0)
     .to('#intro-num', { scale: 38, transformOrigin: origin, force3D: false, ease: 'power2.in', duration: .5 }, 0)   // 2D: the number redraws sharp as it grows
     .fromTo(photo, { clipPath: startClip }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.in', duration: .42 }, .03)
     .to('#intro-photo img', { scale: 1, ease: 'power2.out', duration: .6 }, .05)
@@ -75,7 +81,19 @@
     .to('#intro-meta', { autoAlpha: 1, duration: .1 }, .65)
     .to('#intro-bill', { yPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: .15 }, .62)
     .to(money, { v: FINAL, ease: 'power1.out', duration: .22, onUpdate: function () { finalEl.textContent = Math.round(money.v).toLocaleString('ko-KR'); } }, .72)
+    .set('#intro-cta', { pointerEvents: 'auto' }, .9)
+    .to('#intro-cta', { y: 0, opacity: 1, ease: 'power2.out', duration: .08 }, .9)   // after the count lands at 0원
     .to({}, { duration: .06 });
+
+  /* Tab reaches the button before the scene has played, and the browser's own focus scroll can pull the page
+     back into the pin, which would hide it again. Settle on the finished scene once focus has landed. */
+  var cta = document.getElementById('intro-cta');
+  cta.addEventListener('focus', function () {
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var st = tl.scrollTrigger;
+      if (document.activeElement === cta && Math.abs(window.scrollY - st.end) > 2) { lenis.scrollTo(st.end, { immediate: true, force: true }); tl.progress(1); }
+    }); });
+  });
 
   /* the light nav ends when the stage's bottom passes under the nav */
   ScrollTrigger.create({

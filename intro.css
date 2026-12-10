@@ -37,6 +37,11 @@
 .intro__story h2 > span { display: block; overflow: hidden; padding-bottom: .06em; }
 .intro__story h2 b { display: block; font-weight: inherit; }
 .intro__meta { margin: 18px 0 0; font-size: 0.9375rem; color: var(--color-band-ink); }
+/* the scene ends on a way to act: brass on the dark photo, the same pairing the old hero used */
+.intro__cta { margin-top: var(--space-lg); background: var(--color-brass); border-color: var(--color-brass); color: var(--color-band); }
+.intro__cta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.intro__cta:focus-visible { outline-color: var(--color-brass); }   /* the site ring is too dark on the shaded photo */
+@media (hover: hover) { .intro__cta:hover { background: var(--color-brass-2); border-color: var(--color-brass-2); } }
 
 .intro__bill { justify-self: end; width: min(100%, 380px); margin: 0; padding: var(--space-lg) var(--space-lg) 20px; border-radius: var(--radius-card);
   background: var(--color-surface); color: var(--color-ink); box-shadow: 0 30px 80px color-mix(in oklab, var(--color-band) 35%, transparent); }
@@ -56,6 +61,9 @@
 .intro-anim :is(.intro__kicker, .intro__big, .intro__lede, .intro__hint) { opacity: 1; visibility: visible; }
 .intro-anim .intro__story h2 b { transform: translateY(110%); opacity: 0; visibility: hidden; }
 .intro-anim :is(.intro__bill, .intro__meta) { opacity: 0; visibility: hidden; }
+/* the button stays in the tab order while it waits (intro.js jumps to the last scene when it takes focus) */
+.intro-anim .intro__cta { opacity: 0; pointer-events: none; }
+.intro__cta:focus-visible { opacity: 1 !important; }
 .intro-anim .intro__photo { will-change: clip-path; }
 .intro-anim .intro__photo img { will-change: transform; }
 
