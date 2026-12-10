@@ -12,7 +12,7 @@ body { word-break: keep-all; }
 
 /* nav: sticky, so the consult action and the phone are one tap away on every screen */
 /* off-screen sections lay out only as they come near, so the first layout and the one font switch cover the hero, not the whole page (heights are remembered once drawn) */
-main > section:not(.hero), .footer { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+main > section:not(.intro), .footer { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
 /* an in-page link or an address with # lays every section out first, so the scroll lands exactly on its target (.cv-off, set by the font script in index.html) */
 html.cv-off main > section, html.cv-off .footer { content-visibility: visible !important; }
 
@@ -585,3 +585,7 @@ html:not(.js) .case__zoom { display: none; }
 /* 사진 출처 링크: 줄 간격을 넓혀, 문장 속 짧은 링크도 손가락으로 누르기 쉽게 */
 .footer__credits { line-height: 2.5; }   /* 줄마다 35px: 위아래 링크의 누르는 영역이 겹치지 않는 가장 큰 높이 */
 .footer__credits a { display: inline-block; }
+
+/* the portfolio notice, moved from the band above the nav to the footer */
+.footer__tag { display: inline-flex; align-items: center; height: 22px; margin-right: var(--space-2xs); padding: 0 var(--space-xs); border-radius: var(--radius-input); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-xs); font-weight: 700; vertical-align: 1px; }
+.footer__note b { color: var(--color-ink); }
