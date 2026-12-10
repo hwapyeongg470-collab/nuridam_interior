@@ -10,7 +10,9 @@
 .intro__photo { position: absolute; inset: 0; margin: 0; clip-path: inset(0); }
 .intro__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .intro__photo::after { content: ""; position: absolute; inset: 0; opacity: var(--shade, 1); pointer-events: none;
-  background: linear-gradient(90deg, color-mix(in oklab, var(--color-band) 74%, transparent), color-mix(in oklab, var(--color-band) 28%, transparent) 60%, color-mix(in oklab, var(--color-band) 12%, transparent)); }
+  /* the second layer darkens the lower band where the heading sits over the table and its white cups */
+  background: linear-gradient(0deg, color-mix(in oklab, var(--color-band) 45%, transparent), transparent 50%),
+    linear-gradient(90deg, color-mix(in oklab, var(--color-band) 74%, transparent), color-mix(in oklab, var(--color-band) 28%, transparent) 60%, color-mix(in oklab, var(--color-band) 12%, transparent)); }
 
 /* the number, centred in the space under the nav */
 .intro__big { position: absolute; inset: var(--nav-h) 0 0; display: grid; place-items: center; pointer-events: none; }
@@ -36,6 +38,8 @@
 .intro__story h2 { margin: 0; font: 600 clamp(1.875rem, 4.6vw, 4.25rem)/1.08 var(--font-display); letter-spacing: -0.03em; text-wrap: balance; }
 .intro__story h2 > span { display: block; overflow: hidden; padding-bottom: .06em; }
 .intro__story h2 b { display: block; font-weight: inherit; }
+/* lifts the light text off bright spots in the photo (the cups on the table sit under the heading on desktop) */
+.intro__story h2, .intro__meta { text-shadow: 0 2px 16px color-mix(in oklab, var(--color-band) 50%, transparent); }
 .intro__meta { margin: 18px 0 0; font-size: 0.9375rem; color: var(--color-band-ink); }
 /* the scene ends on a way to act: brass on the dark photo, the same pairing the old hero used */
 .intro__cta { margin-top: var(--space-lg); background: var(--color-brass); border-color: var(--color-brass); color: var(--color-band); }
@@ -72,6 +76,10 @@
 .nav.on-photo:not(.is-open) { background: linear-gradient(color-mix(in oklab, var(--color-band) 55%, transparent), transparent); border-bottom-color: transparent; }
 .nav.on-photo:not(.is-open) :is(.logo, .logo__name, .logo__en, .nav__links a, .nav__tel, .nav__menu) { color: var(--color-band-ink); border-color: color-mix(in oklab, var(--color-band-ink) 55%, transparent); }
 .nav.on-photo:not(.is-open) .logo__bowl { fill: var(--color-band-ink); }
+/* one button colour per screen: over the photo the nav button matches the scene's brass button */
+.nav.on-photo:not(.is-open) .btn { background: var(--color-brass); border-color: var(--color-brass); color: var(--color-band); }
+@media (hover: hover) { .nav.on-photo:not(.is-open) .btn:hover { background: var(--color-brass-2); border-color: var(--color-brass-2); } }
+.nav.on-photo:not(.is-open) .btn:focus-visible { outline-color: var(--color-brass); }
 .nav.on-photo:not(.is-open) :is(.nav__links a, .logo, .nav__tel):focus-visible { outline-color: var(--color-band-ink); }
 
 /* Lenis (smooth scroll) */
@@ -83,7 +91,6 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 720px) {
   .intro__story { grid-template-columns: 1fr; align-content: end; gap: 22px; }
   .intro__photo::after { background: linear-gradient(0deg, color-mix(in oklab, var(--color-band) 92%, transparent), color-mix(in oklab, var(--color-band) 78%, transparent) 55%, color-mix(in oklab, var(--color-band) 25%, transparent)); }
-  .intro__story h2, .intro__meta { text-shadow: 0 2px 16px color-mix(in oklab, var(--color-band) 50%, transparent); }
   .intro__bill { justify-self: stretch; width: 100%; padding: 18px; }
   .intro__row { padding: var(--space-xs) 0; font-size: var(--text-sm); }
   .intro__total dd { font-size: 32px; }

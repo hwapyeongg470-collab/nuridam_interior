@@ -589,3 +589,6 @@ html:not(.js) .case__zoom { display: none; }
 /* the portfolio notice, moved from the band above the nav to the footer */
 .footer__tag { display: inline-flex; align-items: center; height: 22px; margin-right: var(--space-2xs); padding: 0 var(--space-xs); border-radius: var(--radius-input); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-xs); font-weight: 700; vertical-align: 1px; }
 .footer__note b { color: var(--color-ink); }
+
+/* phones: the back-to-top button sat over the right edge of the memo and price cards; the sticky nav already gives a way up */
+@media (max-width: 720px) { .u450-top { display: none; } }
