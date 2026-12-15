@@ -597,3 +597,7 @@ html:not(.js) .case__zoom { display: none; }
 
 /* 첫 장면 사진 위에서는 정산 메모를 가리지 않게 맨 위로 버튼을 숨깁니다 */
 body:has(.nav.on-photo) .u450-top { opacity: 0; visibility: hidden; }
+
+/* 욕실 임시 사진은 노란빛이 강해 다른 사진의 톤에 맞춥니다 */
+img[src*="photo-f199659595"] { filter: saturate(.72); }
+.case__inset { border: var(--rule-hair) solid var(--color-rule); }

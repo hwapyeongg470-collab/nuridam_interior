@@ -99,10 +99,20 @@
   ScrollTrigger.create({
     trigger: stage.parentNode, start: 'top top',
     end: function () { return 'bottom top+=' + (nav ? nav.offsetHeight : 0); },
-    onToggle: function (self) { stageUnder = self.isActive; paintNav(); }
+    /* progress, not isActive: a jump clean over the stage never makes it active, so onToggle would stay silent */
+    onUpdate: function (self) { stageUnder = self.progress < 1; paintNav(); },
+    onRefresh: function (self) { stageUnder = self.progress < 1; paintNav(); }
   });
 
   /* the web fonts change the width of the number; measure again once they are in */
-  if (window.siteFonts) window.siteFonts.then(function () { ScrollTrigger.refresh(); });
-  addEventListener('load', function () { ScrollTrigger.refresh(); });
+  /* a link straight to a section (#consult from the privacy page): the pin and the refreshes cut the browser's
+     own jump short, so land there again after each refresh, until the visitor scrolls or presses a key */
+  var target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, function () { target = null; }, { passive: true, once: true }); });
+  var land = function () { if (target) target.scrollIntoView({ behavior: 'instant', block: 'start' }); };
+  var settle = function () { ScrollTrigger.refresh(); land(); };
+  /* text reflow and the recent list arrive late and push the section down; follow it for the first three seconds */
+  if (target) { var until = performance.now() + 3000; (function follow() { if (!target || performance.now() > until) return; land(); setTimeout(follow, 150); })(); }
+  if (window.siteFonts) window.siteFonts.then(settle);
+  if (document.readyState === 'complete') settle(); else addEventListener('load', settle);
 })();
