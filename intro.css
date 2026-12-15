@@ -55,6 +55,7 @@
 .intro__row dt { color: var(--color-muted); }
 .intro__row dd { margin: 0; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .intro__total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; }
+.intro__total dt small { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--color-muted); }
 .intro__total dd { margin: 0; font: 600 40px/1 var(--font-display); color: var(--color-sage); }
 .intro__stamp { margin: var(--space-sm) 0 0; font-size: 0.75rem; color: var(--color-muted); }
 

@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /404.html
 
-Sitemap: https://nuridam.example/sitemap.xml
+Sitemap: https://hwapyeongg470-collab.github.io/nuridam_interior/sitemap.xml
