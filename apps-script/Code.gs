@@ -21,7 +21,7 @@ const SITE_NAME = '누리담 인테리어';
 
 const LEADS = '상담신청';
 const CASES = '사례';
-const LEAD_HEAD = ['접수 시각', '공사 종류', '통화하기 좋은 때', '이름', '연락처', '지역과 평수', '들어온 페이지', '처리 상태', '메모'];
+const LEAD_HEAD = ['접수 시각', '공사 종류', '통화하기 좋은 때', '이름', '연락처', '지역과 평수', '계산 조건', '들어온 페이지', '처리 상태', '메모'];
 const CASE_HEAD = ['공개', '완료 월', '지역', '평수', '공사 종류', '한 줄 소개', '금액(만 원)', '기간', '사진 주소', '사진 설명'];
 const KIND = { apartment: '아파트 전체', partial: '부분 공사', commercial: '상업공간', design: '3D 설계' };
 const WHEN = { any: '언제든', am: '오전', pm: '오후' };
@@ -44,20 +44,21 @@ function doPost(e) {
   const name = String(p.name || '').trim().slice(0, 40);
   const tel = String(p.tel || '').replace(/[^\d-]/g, '').slice(0, 13);
   const place = String(p.place || '').trim().slice(0, 40);
+  const estimate = String(p.estimate || '').trim().slice(0, 200);
   if (!name || !/^0\d{8,10}$/.test(tel.replace(/-/g, '')) || p.agree !== 'yes') return json({ ok: false, error: 'invalid' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const sh = SpreadsheetApp.getActive().getSheetByName(LEADS);
-    sh.appendRow([new Date(), KIND[p.kind] || p.kind || '', WHEN[p.when] || p.when || '', "'" + name, "'" + tel, "'" + place, String(p.page || '').slice(0, 200), '새 신청', '']);
+    sh.appendRow([new Date(), KIND[p.kind] || p.kind || '', WHEN[p.when] || p.when || '', "'" + name, "'" + tel, "'" + place, "'" + estimate, String(p.page || '').slice(0, 200), '새 신청', '']);
   } finally { lock.releaseLock(); }
 
   try {
     MailApp.sendEmail({
       to: NOTIFY_EMAIL,
       subject: `[${SITE_NAME}] 새 상담 신청 — ${name}`,
-      body: `공사 종류: ${KIND[p.kind] || p.kind}\n통화하기 좋은 때: ${WHEN[p.when] || p.when}\n이름: ${name}\n연락처: ${tel}\n지역과 평수: ${place || '적지 않음'}\n\n시트: ${SpreadsheetApp.getActive().getUrl()}`,
+      body: `공사 종류: ${KIND[p.kind] || p.kind}\n통화하기 좋은 때: ${WHEN[p.when] || p.when}\n이름: ${name}\n연락처: ${tel}\n지역과 평수: ${place || '적지 않음'}\n계산 조건: ${estimate || '없음'}\n\n시트: ${SpreadsheetApp.getActive().getUrl()}`,
     });
   } catch (err) { console.error(err); }                       // 메일이 실패해도 접수는 시트에 남습니다
   return json({ ok: true });

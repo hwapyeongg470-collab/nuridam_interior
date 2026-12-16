@@ -1,0 +1,91 @@
+/* 공사 전후 도면 비교(#plan)와 비용 계산기(#estimate). planner.js가 움직입니다. */
+
+/* ── 도면 비교 ── */
+.plan { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-lg) var(--gutter); margin-top: var(--space-3xl); padding-top: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule); }
+.plan__title { grid-column: 1 / -1; margin: 0; font: 600 var(--text-title)/1.35 var(--font-display); letter-spacing: var(--tracking-display); }
+.plan__main { grid-column: 1 / span 8; }
+.plan__side { grid-column: 9 / span 4; }
+.plan__stage { --pos: 50%; position: relative; aspect-ratio: 1008 / 748; overflow: hidden; background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); }
+.plan__stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plan__before { background: var(--color-paper-3); clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.plan__stage .w { fill: none; stroke: var(--color-ink); stroke-width: 12; stroke-linecap: square; }
+.plan__stage .win { fill: none; stroke: var(--color-ink); stroke-width: 3; }
+.plan__stage .f { fill: none; stroke: var(--color-field-edge); stroke-width: 3; }
+.plan__stage .wet { fill: color-mix(in oklab, var(--color-sage) 12%, transparent); }
+.plan__stage .out { fill: color-mix(in oklab, var(--color-ink) 5%, transparent); }
+.plan__stage .new { fill: var(--color-brass); stroke: var(--color-accent); stroke-width: 4; }
+.plan__stage .route { fill: none; stroke: var(--color-accent); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1 16; }
+.plan__stage .dot { fill: var(--color-accent); }
+.plan__stage text { font: 700 30px var(--font-body); fill: var(--color-ink-2); text-anchor: middle; }
+.plan__stage .hit { fill: var(--color-brass); fill-opacity: 0; cursor: pointer; transition: fill-opacity var(--dur-short) var(--ease-out); }
+.plan__stage .hit.is-on { fill-opacity: .3; }
+.plan__handle { position: absolute; inset-block: 0; left: clamp(30px, var(--pos), calc(100% - 30px)); width: 44px; margin: 0 0 0 -22px; padding: 0; border: 0; background: none; cursor: ew-resize; touch-action: none; }
+.plan__handle::before { content: ""; position: absolute; inset-block: 0; left: 21px; width: 2px; background: var(--color-accent); }
+.plan__stage.is-edge .plan__handle::before { opacity: 0; }
+.plan__handle span { position: absolute; top: 50%; left: 0; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; border-radius: 50%; background: var(--color-accent); color: var(--color-accent-ink); }
+.plan__handle svg { position: static; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.plan__handle:focus-visible { outline: none; }
+.plan__handle:focus-visible span { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.plan__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-bottom: var(--space-md); }
+.plan__bar p { margin: 0; font-size: var(--text-sm); color: var(--color-ink-2); }
+.plan__views { display: flex; gap: var(--space-xs); }
+.plan__views button { min-height: 44px; padding: 0 var(--space-md); border: 1px solid var(--color-field-edge); border-radius: var(--radius-input); background: var(--color-surface); color: var(--color-ink); font: 400 var(--text-sm)/1 var(--font-body); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.plan__views button[aria-pressed="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.plan__rooms { margin: 0; padding: 0; list-style: none; border-bottom: var(--rule-hair) solid var(--color-rule); }
+.plan__rooms li { border-top: var(--rule-hair) solid var(--color-rule); }
+.plan__rooms button { display: block; width: 100%; padding: var(--space-md) var(--space-sm); border: 0; background: none; color: var(--color-ink-2); font: 400 var(--text-sm)/1.6 var(--font-body); text-align: left; text-wrap: pretty; cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+.plan__rooms b { display: block; font-size: var(--text-md); color: var(--color-ink); }
+.plan__rooms button.is-on { background: color-mix(in oklab, var(--color-brass) 30%, transparent); }
+.plan__key { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin: var(--space-md) 0 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-ink-2); }
+.plan__key li { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.plan__key i { width: 16px; height: 16px; background: var(--color-brass); border: 2px solid var(--color-accent); }
+.plan__key i.r { width: 28px; height: 0; border: 0; border-top: 4px dotted var(--color-accent); background: none; }
+
+/* ── 비용 계산기 ── */
+html:not(.js) .est { display: none; }
+.est { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); margin-top: var(--space-xl); background: var(--color-surface); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
+.est__in { display: grid; gap: var(--space-lg); align-content: start; padding: var(--space-xl) var(--space-2xl); }
+.est__title { margin: 0; font: 600 var(--text-title)/1.35 var(--font-display); letter-spacing: var(--tracking-display); }
+.est .seg__opts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.est__size label { display: flex; justify-content: space-between; align-items: baseline; font-size: var(--text-sm); font-weight: 700; }
+.est__size output { font: 600 var(--text-xl)/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.est__size input { width: 100%; height: 44px; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+.est__size input:disabled { opacity: .4; cursor: not-allowed; }
+.est__opts { margin: 0; padding: 0; border: 0; min-width: 0; }
+.est__opts legend { padding: 0; margin-bottom: var(--space-2xs); font-size: var(--text-sm); font-weight: 700; }
+.est__opts label { display: flex; align-items: center; gap: var(--space-sm); min-height: 48px; border-bottom: var(--rule-hair) solid var(--color-rule); cursor: pointer; }
+.est__opts label:last-child { border-bottom: 0; }
+.est__opts input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-accent); }
+.est__opts span { margin-left: auto; color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.est__out { display: flex; flex-direction: column; padding: var(--space-xl); background: var(--color-paper); border-left: var(--rule-hair) solid var(--color-rule); }
+.est__label { margin: 0; font-size: var(--text-sm); font-weight: 700; }
+.est__sum { margin: var(--space-xs) 0 var(--space-lg); font: 600 var(--text-section)/1.15 var(--font-display); color: var(--color-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.est__sum small { font-size: var(--text-lg); }
+.est__rows { margin: 0; border-top: 2px solid var(--color-ink); }
+.est__rows > div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-bottom: var(--rule-hair) dashed var(--color-rule); font-size: var(--text-sm); }
+.est__rows dt { color: var(--color-ink-2); }
+.est__rows dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.est__note { margin: var(--space-md) 0 var(--space-lg); font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); }
+.est__out .btn { margin-top: auto; }
+
+/* 상담 폼에 붙는 계산 조건 */
+.form__estimate { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs) var(--space-md); margin: 0; padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); border-radius: var(--radius-input); background: var(--color-paper-2); font-size: var(--text-sm); }
+.form__estimate[hidden] { display: none; }
+.form__estimate b { margin-right: var(--space-sm); }
+.form__estimate i { font-style: normal; }
+.form__estimate button { min-height: 44px; padding: 0 var(--space-sm); border: 0; background: none; color: var(--color-accent); font: 700 var(--text-sm)/1 var(--font-body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+.plan :is(.plan__views, .plan__rooms) button:focus-visible, .est input:focus-visible, .form__estimate button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .plan__views button:not([aria-pressed="true"]):hover { background: var(--color-paper-2); }
+  .plan__rooms button:not(.is-on):hover { background: var(--color-paper-2); }
+}
+@media (max-width: 60rem) {
+  .plan { margin-top: var(--space-2xl); padding-top: var(--space-xl); }
+  .plan__main, .plan__side { grid-column: 1 / -1; }
+  .est { grid-template-columns: minmax(0, 1fr); }
+  .est__in, .est__out { padding: var(--space-lg); }
+  .est__out { border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+}
+@media (max-width: 30rem) { .plan__stage text { font-size: 34px; } .est .seg label { padding: 0 var(--space-2xs); font-size: var(--text-sm); } }
+@media (prefers-reduced-motion: reduce) { .plan__stage .hit, .plan__views button, .plan__rooms button { transition: none; } }
