@@ -71,6 +71,10 @@
   if (!root.classList.contains('intro-anim') || !window.gsap || !window.ScrollTrigger) { endState(); return; }
 
   gsap.registerPlugin(ScrollTrigger);
+  /* a refresh jumps to the top to measure; with scroll-behavior: smooth that jump has not landed yet when it measures,
+     and the pin gets a wrong start. Switch smooth off for just that moment */
+  ScrollTrigger.addEventListener('refreshInit', function () { root.style.setProperty('scroll-behavior', 'auto', 'important'); void getComputedStyle(root).scrollBehavior; });   // the read applies it now, not at the next frame
+  ScrollTrigger.addEventListener('refresh', function () { root.style.removeProperty('scroll-behavior'); });
   if (window.Lenis) {
     var lenis = new Lenis({ lerp: 0.1, prevent: function (n) { return !!(n.closest && n.closest('[data-lenis-prevent], .u061, .nav.is-open')); } });
     lenis.on('scroll', ScrollTrigger.update);
@@ -128,11 +132,18 @@
   // the scroll fade of the same text; scrolling during the entrance hands the text over to it (see onUpdate)
   var fadeOut = gsap.fromTo(text, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -20, duration: .1, ease: 'none', immediateRender: false, paused: true });
 
+  /* write every value the timeline keeps in plain objects to the page */
+  var sync = function () {
+    draw();
+    photo.style.setProperty('--shade', shade.o);
+    finalEl.textContent = Math.round(money.v).toLocaleString('ko-KR');
+  };
+
   var tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: stage, start: 'top top', end: '+=180%', pin: true, scrub: 0.8, invalidateOnRefresh: true,
-      onRefresh: function () { measure(); draw(); },
+      trigger: stage, start: 'top top', end: '+=180%', pin: true, scrub: 0.8,
+      onRefresh: function () { measure(); sync(); },   // a refresh rewinds and replays without calling onUpdate
       onUpdate: function (self) {
         if (enter && self.progress > 0) { enter.progress(1).kill(); enter = null; fadeOut.render(fadeOut.totalTime(), true, true); }
         var on = self.progress > 0.36; if (on !== photoOn) { photoOn = on; paintNav(); }
@@ -140,13 +151,13 @@
     }
   });
   tl.add(fadeOut.paused(false), 0)
-    .to(view, { z: 1, ease: 'power1.in', duration: .42, onUpdate: draw }, 0)
+    .to(view, { z: 1, ease: 'power1.in', duration: .42, onUpdate: sync }, 0)
     .set('#intro-big', { autoAlpha: 0 }, .42)
-    .to(shade, { o: 1, duration: .12, onUpdate: function () { photo.style.setProperty('--shade', shade.o); } }, .38)
+    .to(shade, { o: 1, duration: .12, onUpdate: sync }, .38)
     .to('#intro-story h2 b', { yPercent: 0, autoAlpha: 1, ease: 'power3.out', stagger: .04, duration: .1 }, .45)   // hidden while it waits: on phones its text-shadow would leak out of the mask
     .to('#intro-meta', { autoAlpha: 1, duration: .07 }, .52)
     .to('#intro-bill', { yPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: .12 }, .48)
-    .to(money, { v: FINAL, ease: 'power1.out', duration: .22, onUpdate: function () { finalEl.textContent = Math.round(money.v).toLocaleString('ko-KR'); } }, .56)
+    .to(money, { v: FINAL, ease: 'power1.out', duration: .22, onUpdate: sync }, .56)
     .set('#intro-cta', { pointerEvents: 'auto' }, .74)
     .to('#intro-cta', { y: 0, opacity: 1, ease: 'power2.out', duration: .06 }, .74)   // as the count lands
     .to({}, { duration: .2 });   // the finished scene holds still long enough to read
@@ -179,6 +190,19 @@
   var settle = function () { ScrollTrigger.refresh(); land(); };
   /* text reflow and the recent list arrive late and push the section down; follow it for the first three seconds */
   if (target) { var until = performance.now() + 3000; (function follow() { if (!target || performance.now() > until) return; land(); setTimeout(follow, 150); })(); }
+  /* the same for a link pressed while the page is still settling: once the smooth scroll rests, correct where it landed */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'), to = a && a.hash.length > 1 && document.getElementById(a.hash.slice(1));
+    if (!to) return;
+    var live = true, last = -1, t0 = performance.now(), stop = function () { live = false; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { addEventListener(t, stop, { passive: true, once: true }); });
+    (function watch() {
+      if (!live || performance.now() - t0 > 6000) return;
+      var y = Math.round(scrollY);
+      if (y === last && performance.now() - t0 > 400) to.scrollIntoView({ behavior: 'instant', block: 'start' });   // no move when it is already there
+      last = y; setTimeout(watch, 150);
+    })();
+  });
   if (window.siteFonts) window.siteFonts.then(settle);
   if (document.readyState === 'complete') settle(); else addEventListener('load', settle);
 })();
